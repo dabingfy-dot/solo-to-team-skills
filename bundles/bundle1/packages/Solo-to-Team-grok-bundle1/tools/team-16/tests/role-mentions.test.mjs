@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {webcrypto,createHash} from 'node:crypto';
 import {presetScript,build} from '../source/build.mjs';
-const read=p=>readFile(new URL(p,import.meta.url),'utf8');
+const read=p=>readFile(new URL(p,import.meta.url),'utf8').then(s=>s.replaceAll('\r\n','\n'));
 const plain=x=>JSON.parse(JSON.stringify(x));
 const templates=await Promise.all(['zh','en'].map(async lang=>JSON.parse(await read('../source/presets/team.'+lang+'.json'))));
 function subset(lang=0){const d=plain(templates[lang]);d.roles=d.roles.filter(r=>r.id!=='seat-intelligence');for(const g of d.groups)g.members=g.members.filter(id=>id!=='seat-intelligence');return d;}

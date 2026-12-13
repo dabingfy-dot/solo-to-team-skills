@@ -1,3 +1,20 @@
 # Keep display-only team avatars out of git archive output.
 mas/showcase/avatars export-ignore
 mas/showcase/avatars/** export-ignore
+
+# Keep source-side text files at LF so build.mjs, fixtures (frozen-modules / known-patches
+# SHA256), and tests all see the same bytes regardless of platform checkout settings.
+*.js   text eol=lf
+*.mjs  text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.in   text eol=lf
+*.txt  text eol=lf
+*.csv  text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.patch text eol=lf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
