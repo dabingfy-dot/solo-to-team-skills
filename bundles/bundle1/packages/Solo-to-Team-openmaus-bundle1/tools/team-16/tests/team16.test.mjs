@@ -10,12 +10,6 @@ const roster = JSON.parse(await read('./fixtures/roster-lock.json'));
 const plain = x => JSON.parse(JSON.stringify(x));
 const workflow = {dispatch:'seat-chief',produce:'seat-production',review:'seat-review',deliver:'seat-chief'};
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const textExt = p => /\.(js|md|json|in|css|html|mjs|txt)$/i.test(p);
-const shaSourceFile = async p => {
-  const buf = await readFile(new URL('../source/' + p, import.meta.url));
-  if (!textExt(p)) return sha(buf);
-  return sha(Buffer.from(buf.toString('utf8').replaceAll('\r\n', '\n'), 'utf8'));
-};
 function assertRoster(team) {
   assert.equal(team.roles.length,16);
   assert.equal(team.groups.length,6);
@@ -182,13 +176,13 @@ test('standalone build includes the same preset script and matching CSP hashes',
 
 test('9 frozen files and eight documented candidate patches match their recorded hashes',async()=>{
   const manifest=JSON.parse(await read('./fixtures/frozen-modules.json'));
-  for(const [path,expected] of Object.entries(manifest))assert.equal(await shaSourceFile(path),expected,path);
+  for(const [path,expected] of Object.entries(manifest))assert.equal(sha(await readFile(new URL('../source/'+path,import.meta.url))),expected,path);
   assert.equal(Object.keys(manifest).length,9);
   const patches=JSON.parse(await read('./fixtures/known-patches.json'));
   assert.equal(Object.keys(patches).length,8);
   for(const [path,record] of Object.entries(patches)){
     assert.equal(Object.hasOwn(manifest,path),false);
     assert.notEqual(record.originalSHA256,record.candidateSHA256);
-    assert.equal(await shaSourceFile(path),record.candidateSHA256,path);
+    assert.equal(sha(await readFile(new URL('../source/'+path,import.meta.url))),record.candidateSHA256,path);
   }
 });

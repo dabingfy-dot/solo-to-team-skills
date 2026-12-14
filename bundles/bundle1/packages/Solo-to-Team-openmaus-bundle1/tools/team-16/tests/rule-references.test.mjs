@@ -13,7 +13,7 @@ test('downloadable rule references contain both complete source documents and a 
   assert.equal(new Set(refs.map(x=>x.path)).size,3);
   for(const lang of ['zh','en']){
     const name='references/template-rules/groups.'+lang+'.md';
-    const source=(await readFile(new URL('../source/presets/groups.'+lang+'.md',import.meta.url),'utf8')).replaceAll('\r\n','\n');
+    const source=await readFile(new URL('../source/presets/groups.'+lang+'.md',import.meta.url),'utf8');
     assert.equal(refs.find(x=>x.path===name)?.content,source);
   }
   const note=refs.find(x=>x.path.endsWith('README.md'))?.content;
