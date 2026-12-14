@@ -15,7 +15,7 @@ def link_check(root):
  for f in root.rglob('*'):
   if not f.is_file() or f.suffix not in ['.md','.html']:continue
   # Authoring templates and test fixtures are sources, not shipped navigation pages.
-  if '/source/' in '/'+str(f.relative_to(root)) or '/tests/' in '/'+str(f.relative_to(root)):continue
+  if '/source/' in '/'+f.relative_to(root).as_posix() or '/tests/' in '/'+f.relative_to(root).as_posix():continue
   text=f.read_text()
   if f.suffix=='.html':parser=H();parser.feed(text);links=parser.links
   else:
@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix='mas-bundle-verify-') as temp:
    assert all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in z.namelist())
    z.extractall(loc)
   p=next(loc.iterdir());m=json.loads((p/'BUNDLE.json').read_text())
-  actual={str(f.relative_to(p)) for f in p.rglob('*') if f.is_file()}
+  actual={f.relative_to(p).as_posix() for f in p.rglob('*') if f.is_file()}
   assert actual==set(m['files'])|{'BUNDLE.json','SHA256SUMS'},actual^set(m['files'])
   for rel,vals in m['files'].items():assert sha(p/rel)==vals['sha256'] and (p/rel).stat().st_size==vals['bytes'],rel
   for rel,h in m['original_files'].items():assert sha(p/rel)==h,rel
@@ -72,5 +72,6 @@ with tempfile.TemporaryDirectory(prefix='mas-bundle-verify-') as temp:
   results.append(row)
   if missing or esc or tm or te or forbidden:bad.append(row)
 report={'packages':results,'passed':not bad,'limitations':['No native platform adoption or five-skill runtime acceptance in this revision.','External URLs and GitHub current remote have not been validated by this script.']}
+(ROOT/'review').mkdir(exist_ok=True)
 (ROOT/'review/完整包核验.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps(report,ensure_ascii=False,indent=2));sys.exit(1 if bad else 0)
